@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Register User - Telco Churn App</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+
+  <style>
+    :root{
+      --bg:#f3f4f6;
+      --card:#ffffff;
+      --muted:#6b7280;
+      --text:#111827;
+      --accent:#2563eb;
+      --accent-600:#1d4ed8;
+      --danger:#b91c1c;
+      --ui-border:#e5e7eb;
+    }
+
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+    body{margin:0;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+
+    /* ---------- NAVBAR ---------- */
+    .navbar{
+      width:100%;
+      background:var(--card);
+      border-bottom:1px solid var(--ui-border);
+      position:sticky;
+      top:0;
+      z-index:60;
+    }
+    .nav-inner{
+      max-width:1200px;
+      margin:0 auto;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:12px 20px;
+      gap:12px;
+    }
+    .nav-left{
+      display:flex;
+      align-items:center;
+      gap:14px;
+    }
+    .logo-box{
+      width:44px;height:44px;border-radius:8px;
+      background:linear-gradient(135deg,#2563eb,#7c3aed);
+      color:white;display:flex;align-items:center;justify-content:center;font-weight:700;
+      box-shadow:0 6px 14px rgba(37,99,235,0.12);
+    }
+    .brand{font-weight:700;font-size:1.05rem;color:var(--text)}
+    .nav-links{display:flex;gap:48px;align-items:center;margin-left:56px}
+
+    /* remove underline everywhere and across link states */
+    .nav-links a,
+    .nav-links a:visited,
+    .nav-links a:hover,
+    .nav-links a:active {
+      text-decoration: none !important;
+    }
+
+    .nav-links a{
+      color:#374151;font-size:0.95rem;font-weight:600;padding-bottom:6px;border-bottom:2px solid transparent;
+      transition:color .18s, border-color .18s;
+    }
+    .nav-links a:hover{color:#111827;border-bottom-color:#e6e7eb}
+    .nav-links a.active{ color: var(--accent-600); border-bottom-color: var(--accent-600); font-weight:700; }
+
+    /* Make Create/Manage/Logs bold (as requested) */
+    #navCreate, #navManage, #navLogs {
+      font-weight: 700;
+      color: #374151;
+    }
+
+    .nav-right{display:flex;align-items:center;gap:12px}
+    .role-badge{
+      background:#fff;border:1px solid var(--ui-border);padding:6px 14px;border-radius:999px;font-weight:700;font-size:0.9rem;
+    }
+    .btn-logout{ background:none;border:none;color:#ef4444;font-weight:700;cursor:pointer;padding:8px 10px;border-radius:8px }
+    .btn-logout:hover{ background:#fff5f5 }
+
+    /* ---------- Page layout ---------- */
+    .page{ min-height:calc(100vh - 80px); display:flex; align-items:flex-start; justify-content:center; padding:40px 16px 120px; }
+    .card{ background:var(--card); max-width:480px; width:100%; border-radius:12px; padding:24px 28px; border:1px solid var(--ui-border); box-shadow:0 10px 25px rgba(15,23,42,0.08) }
+
+    .card-header{ border-bottom:1px solid var(--ui-border); padding-bottom:12px; margin-bottom:18px }
+    .card-header h1{ margin:0; font-size:1.5rem }
+    .subtitle{ margin-top:6px; color:var(--muted); font-size:0.95rem }
+
+    /* ---------- Form ---------- */
+    form{ display:flex; flex-direction:column; gap:14px }
+    .field-group{ display:flex; flex-direction:column; gap:6px }
+    label{ font-size:0.9rem; font-weight:600; color:#374151 }
+    input[type="text"], input[type="password"], select{
+      border-radius:8px; border:1px solid #d1d5db; padding:9px 10px; font-size:0.95rem; background:#fbfdff; outline:none;
+    }
+    input:focus, select:focus{ border-color:var(--accent); box-shadow:0 0 0 1px #2563eb33; background:#fff }
+
+    .actions{ display:flex; justify-content:center; margin-top:6px }
+    #registerBtn{ background:var(--accent); color:#fff; border:none; padding:10px 22px; border-radius:999px; font-weight:700; cursor:pointer; box-shadow:0 8px 16px rgba(37,99,235,0.18) }
+    #registerBtn:hover{ background:var(--accent-600); transform:translateY(-1px) }
+    #registerBtn:disabled{ opacity:0.7; cursor:default }
+
+    #success-box, #error-box{ margin-top:12px; padding:10px 12px; border-radius:8px; font-size:0.9rem; display:none }
+    #success-box{ background:#ecfdf5; border:1px solid #a7f3d0; color:#065f46 }
+    #error-box{ background:#fef2f2; border:1px solid #fecaca; color:#b91c1c }
+
+    .helper-text{ margin-top:12px; font-size:0.85rem; color:var(--muted); text-align:center }
+
+    @media (max-width:640px){
+      .nav-inner{ padding:10px 12px }
+      .nav-links{ gap:14px; margin-left:18px }
+      .page{ padding-top:28px }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar" role="navigation" aria-label="Main">
+    <div class="nav-inner">
+      <div class="nav-left">
+        <div class="logo-box">TC</div>
+        <div class="brand">Telco Churn</div>
+
+        <div class="nav-links" id="navLinks">
+          <a href="home.html" id="navHome" class="active">Home</a>
+          
+          <a href="manage_users.html" id="navManage">Manage Users</a>
+          <a href="logs.html" id="navLogs">System Logs</a>
+        </div>
+      </div>
+
+      <div class="nav-right">
+        <div id="roleBadge" class="role-badge" aria-hidden="false">User</div>
+        <button id="logoutBtn" class="btn-logout" aria-label="Logout">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- PAGE -->
+  <main class="page" role="main">
+    <section class="card" aria-labelledby="reg-heading">
+      <div class="card-header">
+        <h1 id="reg-heading">Create New User</h1>
+        <p class="subtitle">Admins and Super Admins can create new accounts for the churn prediction system.</p>
+      </div>
+
+      <form id="registerForm" autocomplete="off" novalidate>
+        <div class="field-group">
+          <label for="username">Username</label>
+          <input id="username" name="username" type="text" required />
+        </div>
+
+        <div class="field-group">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" required />
+        </div>
+
+        <div class="field-group">
+          <label for="role">Role</label>
+          <select id="role" name="role">
+            <option value="user">User</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+
+        <div class="actions">
+          <button type="submit" id="registerBtn">Create Account</button>
+        </div>
+      </form>
+
+      <div id="success-box" role="status"></div>
+      <div id="error-box" role="alert"></div>
+
+      <p class="helper-text">Only authenticated admins or super admins can create users.</p>
+    </section>
+  </main>
+
+  <script>
+    // Elements
+    const roleBadge = document.getElementById('roleBadge');
+    const navCreate = document.getElementById('navCreate');
+    const navManage = document.getElementById('navManage');
+    const navLogs = document.getElementById('navLogs');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const registerForm = document.getElementById('registerForm');
+    const registerBtn = document.getElementById('registerBtn');
+    const successBox = document.getElementById('success-box');
+    const errorBox = document.getElementById('error-box');
+
+    // On page load: check authentication & role, show/hide nav links
+    document.addEventListener('DOMContentLoaded', () => {
+      const token = localStorage.getItem('access_token');
+      const role = localStorage.getItem('user_role');
+      const username = localStorage.getItem('username') || '';
+
+      // If not logged in, redirect to login
+      if (!token) {
+        window.location.href = "login.html";
+        return;
+      }
+
+      // Set role badge
+      if (role === 'super_admin') {
+        roleBadge.textContent = 'Super Admin';
+      } else if (role === 'admin') {
+        roleBadge.textContent = 'Admin';
+      } else {
+        roleBadge.textContent = 'User';
+      }
+
+      // Role-based nav visibility:
+      // - Create & Manage visible to admin & super_admin
+      // - Logs visible to super_admin only
+      if (role === 'super_admin' || role === 'admin') {
+        navCreate.style.display = 'inline-flex';
+        navManage.style.display = 'inline-flex';
+      } else {
+        navCreate.style.display = 'none';
+        navManage.style.display = 'none';
+      }
+
+      if (role === 'super_admin') {
+        navLogs.style.display = 'inline-flex';
+      } else {
+        navLogs.style.display = 'none';
+      }
+    });
+
+    // Logout
+    logoutBtn.addEventListener('click', () => {
+      localStorage.clear();
+      window.location.href = "login.html";
+    });
+
+    // Register user
+    registerForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      successBox.style.display = 'none';
+      errorBox.style.display = 'none';
+      successBox.textContent = '';
+      errorBox.textContent = '';
+
+      const data = {
+        username: document.getElementById('username').value.trim(),
+        password: document.getElementById('password').value,
+        role: document.getElementById('role').value
+      };
+
+      if (!data.username || !data.password) {
+        errorBox.textContent = 'Please provide username and password.';
+        errorBox.style.display = 'block';
+        return;
+      }
+
+      registerBtn.disabled = true;
+      registerBtn.textContent = 'Creating...';
+
+      try {
+        const token = localStorage.getItem('access_token');
+        if (!token) {
+          window.location.href = 'login.html';
+          return;
+        }
+
+        const res = await fetch('http://127.0.0.1:8000/register', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token
+          },
+          body: JSON.stringify(data)
+        });
+
+        const json = await res.json();
+
+        if (!res.ok) {
+          // Prefer server-provided message
+          const msg = json.detail || json.error || 'Error creating user.';
+          errorBox.textContent = msg;
+          errorBox.style.display = 'block';
+        } else {
+          successBox.textContent = `User "${json.username}" created successfully as ${json.role}.`;
+          successBox.style.display = 'block';
+          registerForm.reset();
+        }
+      } catch (err) {
+        errorBox.textContent = 'Server error. Ensure the API is running.';
+        errorBox.style.display = 'block';
+      } finally {
+        registerBtn.disabled = false;
+        registerBtn.textContent = 'Create Account';
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Telco Customer Churn Prediction</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    :root{
+      --bg:#f3f4f6; --card:#ffffff; --muted:#6b7280; --text:#111827;
+      --accent:#2563eb; --accent-600:#1d4ed8; --ui-border:#e5e7eb;
+    }
+    *{box-sizing:border-box;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+    body{margin:0;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+
+    /* ---------- NAVBAR ---------- */
+    .navbar{
+      width:100%;
+      background:var(--card);
+      border-bottom:1px solid var(--ui-border);
+      position:sticky; top:0; z-index:60;
+    }
+    .nav-inner{
+      max-width:1200px; margin:0 auto; display:flex; align-items:center; justify-content:space-between;
+      padding:12px 20px; gap:12px;
+    }
+    .nav-left{ display:flex; align-items:center; gap:14px; }
+    .logo-box{ width:44px;height:44px;border-radius:8px;
+      background:linear-gradient(135deg,#2563eb,#7c3aed); color:white; font-weight:700;
+      display:flex;align-items:center;justify-content:center; box-shadow:0 6px 14px rgba(37,99,235,0.12);
+    }
+    .brand{ font-weight:700; font-size:1.05rem; }
+    .nav-links{ display:flex; gap:48px; align-items:center; margin-left:56px; }
+    .nav-links a{ text-decoration:none; color:#374151; font-size:0.95rem; font-weight:600; padding-bottom:6px; border-bottom:2px solid transparent; transition:color .18s, border-color .18s; }
+    .nav-links a:hover{ color:#111827; border-bottom-color:#e6e7eb; }
+    .nav-links a.active{ color:var(--accent-600); border-bottom-color:var(--accent-600); font-weight:700; }
+    .nav-right{ display:flex; align-items:center; gap:12px; }
+    .role-badge{ background:#fff; border:1px solid var(--ui-border); padding:6px 14px; border-radius:999px; font-weight:700; }
+    .btn-logout{ background:none; border:none; color:#ef4444; font-weight:700; cursor:pointer; padding:8px 10px; border-radius:8px; }
+    .btn-logout:hover{ background:#fff5f5; }
+
+    /* ---------- Page layout ---------- */
+    .page{ min-height:calc(100vh - 80px); display:flex; align-items:flex-start; justify-content:center; padding:40px 16px; }
+    .card{ background:var(--card); max-width:960px; width:100%; border-radius:12px; padding:24px 28px 32px; border:1px solid var(--ui-border); box-shadow:0 10px 25px rgba(15,23,42,0.08); }
+
+    .card-header{ border-bottom:1px solid var(--ui-border); padding-bottom:12px; margin-bottom:20px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .header-text{ text-align:left; }
+    h1{ margin:0; font-size:1.6rem; color:var(--text) }
+    .subtitle{ margin-top:4px; font-size:0.9rem; color:var(--muted) }
+
+    /* --------- Form Layout --------- */
+    form{ display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:16px 24px; margin-bottom:20px; }
+    .field-group{ display:flex; flex-direction:column; gap:4px; }
+    label{ font-size:0.9rem; font-weight:600; color:#374151 }
+    input[type="number"], select{ border-radius:8px; border:1px solid #d1d5db; padding:8px 10px; font-size:0.9rem; outline:none; background:#f9fafb; transition: border-color .15s, box-shadow .15s }
+    input[type="number"]:focus, select:focus{ border-color:var(--accent); box-shadow:0 0 0 1px #2563eb33; background:#fff }
+
+    .full-width{ grid-column:1 / -1; }
+
+    /* --------- Button --------- */
+    .actions{ grid-column:1 / -1; display:flex; justify-content:flex-end; margin-top:8px; }
+    button[type="submit"]{ background:var(--accent); color:#fff; border:none; padding:10px 20px; border-radius:999px; font-size:0.95rem; font-weight:600; cursor:pointer; display:inline-flex; align-items:center; gap:8px; box-shadow:0 8px 16px rgba(37,99,235,0.25); transition: background .15s, transform .1s }
+    button[type="submit"]:hover{ background:var(--accent-600); transform:translateY(-1px) }
+    button[disabled]{ opacity:0.7; cursor:default }
+    
+    /* Make selected nav links bold */
+    .nav-links a.strong {
+      font-weight: 700;
+    }
+
+    /* --------- Result / Error --------- */
+    #result-box{ border-radius:10px; padding:14px 16px; background:#f9fafb; border:1px solid #e5e7eb; display:none; }
+    #result-title{ font-size:0.9rem; font-weight:600; color:var(--muted); margin-bottom:4px }
+    #result-text{ font-size:1rem; font-weight:600 }
+    .result-churn{ color:#b91c1c }
+    .result-no-churn{ color:#15803d }
+
+    #error-box{ margin-top:10px; border-radius:8px; padding:10px 12px; background:#fef2f2; border:1px solid #fecaca; color:#b91c1c; font-size:0.85rem; display:none }
+
+    @media (max-width:640px){ .card{ padding:18px 16px 24px } h1{ font-size:1.4rem } }
+  </style>
+</head>
+
+<body>
+  <!-- NAVBAR -->
+  <nav class="navbar" role="navigation" aria-label="Main">
+    <div class="nav-inner">
+      <div class="nav-left">
+        <div class="logo-box">TC</div>
+        <div class="brand">Telco Churn</div>
+
+        <div class="nav-links" id="navLinks" aria-hidden="true">
+          <a href="home.html" id="navHome" class="active">Home</a>
+          <a href="register.html" id="navCreate" class="strong">Create User</a>
+          <a href="manage_users.html" id="navManage" class="strong">Manage Users</a>
+          <a href="logs.html" id="navLogs" class="strong">System Logs</a>
+
+        </div>
+      </div>
+
+      <div class="nav-right">
+        <div id="roleBadge" class="role-badge" aria-hidden="false">User</div>
+        <button id="logoutBtn" class="btn-logout" aria-label="Logout">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- PAGE -->
+  <main class="page" role="main">
+    <div class="card" role="region" aria-labelledby="page-title">
+      <div class="card-header">
+        <div class="header-text">
+          <h1 id="page-title">Telco Customer Churn Prediction</h1>
+          <p class="subtitle">Enter customer details to estimate churn probability.</p>
+        </div>
+        <!-- home icon removed as requested -->
+      </div>
+
+      <form id="churnForm" aria-label="Churn prediction form">
+        <!-- Numeric fields -->
+        <div class="field-group">
+          <label for="tenure_months">Tenure Months</label>
+          <input type="number" id="tenure_months" name="tenure_months" min="0" required />
+        </div>
+
+        <div class="field-group">
+          <label for="monthly_charges">Monthly Charges (USD)</label>
+          <input type="number" id="monthly_charges" name="monthly_charges" step="0.01" min="0" required />
+        </div>
+
+        <div class="field-group">
+          <label for="total_charges">Total Charges (USD)</label>
+          <input type="number" id="total_charges" name="total_charges" step="0.01" min="0" required />
+        </div>
+
+        <!-- Demographics -->
+        <div class="field-group">
+          <label for="gender">Gender</label>
+          <select id="gender" name="gender">
+            <option>Male</option>
+            <option>Female</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="senior_citizen">Senior Citizen</label>
+          <select id="senior_citizen" name="senior_citizen">
+            <option>No</option>
+            <option>Yes</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="partner">Partner</label>
+          <select id="partner" name="partner">
+            <option>No</option>
+            <option>Yes</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="dependents">Dependents</label>
+          <select id="dependents" name="dependents">
+            <option>No</option>
+            <option>Yes</option>
+          </select>
+        </div>
+
+        <!-- Services -->
+        <div class="field-group">
+          <label for="phone_service">Phone Service</label>
+          <select id="phone_service" name="phone_service">
+            <option>Yes</option>
+            <option>No</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="multiple_lines">Multiple Lines</label>
+          <select id="multiple_lines" name="multiple_lines">
+            <option>No</option>
+            <option>Yes</option>
+            <option>No phone service</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="internet_service">Internet Service</label>
+          <select id="internet_service" name="internet_service">
+            <option>DSL</option>
+            <option>Fiber optic</option>
+            <option>No</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="online_security">Online Security</label>
+          <select id="online_security" name="online_security">
+            <option>No</option>
+            <option>Yes</option>
+            <option>No internet service</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="online_backup">Online Backup</label>
+          <select id="online_backup" name="online_backup">
+            <option>No</option>
+            <option>Yes</option>
+            <option>No internet service</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="device_protection">Device Protection</label>
+          <select id="device_protection" name="device_protection">
+            <option>No</option>
+            <option>Yes</option>
+            <option>No internet service</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="tech_support">Tech Support</label>
+          <select id="tech_support" name="tech_support">
+            <option>No</option>
+            <option>Yes</option>
+            <option>No internet service</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="streaming_tv">Streaming TV</label>
+          <select id="streaming_tv" name="streaming_tv">
+            <option>No</option>
+            <option>Yes</option>
+            <option>No internet service</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="streaming_movies">Streaming Movies</label>
+          <select id="streaming_movies" name="streaming_movies">
+            <option>No</option>
+            <option>Yes</option>
+            <option>No internet service</option>
+          </select>
+        </div>
+
+        <!-- Billing -->
+        <div class="field-group">
+          <label for="contract">Contract</label>
+          <select id="contract" name="contract">
+            <option>Month-to-month</option>
+            <option>One year</option>
+            <option>Two year</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="paperless_billing">Paperless Billing</label>
+          <select id="paperless_billing" name="paperless_billing">
+            <option>Yes</option>
+            <option>No</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="payment_method">Payment Method</label>
+          <select id="payment_method" name="payment_method">
+            <option>Electronic check</option>
+            <option>Mailed check</option>
+            <option>Bank transfer (automatic)</option>
+            <option>Credit card (automatic)</option>
+          </select>
+        </div>
+
+        <!-- Submit button -->
+        <div class="actions">
+          <button type="submit" id="submitBtn">Predict Churn</button>
+        </div>
+      </form>
+
+      <!-- Result & Error Panels -->
+      <div id="result-box" class="full-width">
+        <div id="result-title">Prediction Result</div>
+        <div id="result-text"></div>
+      </div>
+
+      <div id="error-box" role="alert"></div>
+    </div>
+  </main>
+
+  <script>
+    // Elements
+    const form = document.getElementById('churnForm');
+    const resultBox = document.getElementById('result-box');
+    const resultText = document.getElementById('result-text');
+    const errorBox = document.getElementById('error-box');
+    const submitBtn = document.getElementById('submitBtn');
+
+    const roleBadge = document.getElementById('roleBadge');
+    const navCreate = document.getElementById('navCreate');
+    const navManage = document.getElementById('navManage');
+    const navLogs = document.getElementById('navLogs');
+    const logoutBtn = document.getElementById('logoutBtn');
+
+    // Redirect to login if not authenticated & set nav visibility
+    document.addEventListener('DOMContentLoaded', () => {
+      const token = localStorage.getItem('access_token');
+      const role = localStorage.getItem('user_role');
+      const username = localStorage.getItem('username') || '';
+
+      if (!token) {
+        window.location.href = "login.html";
+        return;
+      }
+
+      // Populate role badge
+      if (role === 'super_admin') roleBadge.textContent = 'Super Admin';
+      else if (role === 'admin') roleBadge.textContent = 'Admin';
+      else roleBadge.textContent = 'User';
+
+      // Role-based nav visibility (but Home remains highlighted)
+      if (role === 'admin' || role === 'super_admin') {
+        navCreate.style.display = 'inline-flex';
+        navManage.style.display = 'inline-flex';
+      } else {
+        navCreate.style.display = 'none';
+        navManage.style.display = 'none';
+      }
+      if (role === 'super_admin') navLogs.style.display = 'inline-flex'; else navLogs.style.display = 'none';
+    });
+
+    // Prediction form submit
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorBox.style.display = 'none';
+      resultBox.style.display = 'none';
+
+      // Build form data object
+      const formData = new FormData(form);
+      const data = Object.fromEntries(formData.entries());
+
+      // Convert numeric values
+      data.tenure_months = parseInt(data.tenure_months);
+      data.monthly_charges = parseFloat(data.monthly_charges);
+      data.total_charges = parseFloat(data.total_charges);
+
+      // Basic validation
+      if (isNaN(data.tenure_months) || isNaN(data.monthly_charges) || isNaN(data.total_charges)) {
+        errorBox.textContent = "Please enter valid numeric values.";
+        errorBox.style.display = 'block';
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Predicting...";
+
+      try {
+        const token = localStorage.getItem('access_token');
+        if (!token) {
+          window.location.href = "login.html";
+          return;
+        }
+
+        const response = await fetch("http://127.0.0.1:8000/predict", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token
+          },
+          body: JSON.stringify(data)
+        });
+
+        if (response.status === 401) {
+          localStorage.removeItem("access_token");
+          localStorage.removeItem("user_role");
+          window.location.href = "login.html";
+          return;
+        }
+
+        const resJson = await response.json();
+
+        if (resJson.error) {
+          errorBox.textContent = "Error: " + resJson.error;
+          errorBox.style.display = 'block';
+        } else {
+          const probPercent = (resJson.churn_probability * 100).toFixed(2);
+
+          resultText.textContent =
+            `${resJson.churn_prediction} (Probability: ${probPercent}%)`;
+
+          if (resJson.churn_prediction === "Churn") {
+            resultText.className = "result-churn";
+          } else {
+            resultText.className = "result-no-churn";
+          }
+
+          resultBox.style.display = 'block';
+        }
+
+      } catch (err) {
+        errorBox.textContent = "Network or server error. Please make sure the API is running.";
+        errorBox.style.display = 'block';
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Predict Churn";
+      }
+    });
+
+    // Logout handler
+    logoutBtn.addEventListener('click', () => {
+      localStorage.clear();
+      window.location.href = 'login.html';
+    });
+
+  </script>
+</body>
+</html>

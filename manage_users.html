@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Manage Users - Telco Churn App</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+
+  <style>
+    :root {
+      --bg:#f3f4f6;
+      --card:#ffffff;
+      --muted:#6b7280;
+      --text:#111827;
+      --accent:#2563eb;
+      --accent-600:#1d4ed8;
+      --danger:#b91c1c;
+      --ui-border:#e5e7eb;
+    }
+
+    *{ box-sizing:border-box; font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; }
+    body{ margin:0; background:var(--bg); color:var(--text); }
+
+    /* ------- NAVBAR ------- */
+    .navbar{
+      width:100%;
+      background:var(--card);
+      border-bottom:1px solid var(--ui-border);
+      position:sticky;
+      top:0;
+      z-index:60;
+    }
+    .nav-inner{
+      max-width:1200px;
+      margin:0 auto;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:12px 20px;
+      gap:12px;
+    }
+    .nav-left{ display:flex; align-items:center; gap:14px; }
+
+    .logo-box{
+      width:44px;height:44px;border-radius:8px;
+      background:linear-gradient(135deg,#2563eb,#7c3aed);
+      color:white;font-weight:700;
+      display:flex;align-items:center;justify-content:center;
+      box-shadow:0 6px 14px rgba(37,99,235,0.12);
+    }
+
+    .brand{ font-weight:700; font-size:1.05rem; }
+
+    .nav-links{
+      display:flex;
+      gap:48px;
+      align-items:center;
+      margin-left:56px;
+    }
+
+    .nav-links a{
+      text-decoration:none;
+      color:#374151;
+      font-size:0.95rem;
+      font-weight:600;
+      padding-bottom:6px;
+      border-bottom:2px solid transparent;
+      transition:color .18s, border-color .18s;
+    }
+    .nav-links a:hover{
+      color:#111827;
+      border-bottom-color:#e6e7eb;
+    }
+    .nav-links a.active{
+      color:var(--accent-600);
+      border-bottom-color:var(--accent-600);
+      font-weight:700;
+    }
+
+    .nav-right{ display:flex; align-items:center; gap:12px; }
+
+    .role-badge{
+      background:#fff;
+      border:1px solid var(--ui-border);
+      padding:6px 14px;
+      border-radius:999px;
+      font-weight:700;
+    }
+
+    .btn-logout{
+      background:none;
+      border:none;
+      color:#ef4444;
+      font-weight:700;
+      cursor:pointer;
+      padding:8px 10px;
+      border-radius:8px;
+    }
+    .btn-logout:hover{ background:#fff5f5; }
+
+    /* ------- PAGE & CARD ------- */
+    .page{
+      min-height:calc(100vh - 80px);
+      display:flex;
+      justify-content:center;
+      align-items:flex-start;
+      padding:40px 16px;
+    }
+
+    .card{
+      background:var(--card);
+      max-width:900px;
+      width:100%;
+      border-radius:12px;
+      padding:24px 28px;
+      border:1px solid var(--ui-border);
+      box-shadow:0 10px 25px rgba(15,23,42,0.1);
+    }
+
+    .card-header{
+      border-bottom:1px solid var(--ui-border);
+      padding-bottom:12px;
+      margin-bottom:20px;
+    }
+
+    h1{ margin:0; font-size:1.5rem; }
+    .subtitle{ color:var(--muted); margin-top:4px; }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:12px;
+      font-size:0.9rem;
+    }
+    th, td{
+      padding:8px 10px;
+      border-bottom:1px solid #e5e7eb;
+      text-align:left;
+    }
+    th{
+      background:#f9fafb;
+      font-weight:600;
+      color:#4b5563;
+    }
+    tr:hover td{
+      background:#eef2ff;
+    }
+
+    .role-tag{
+      padding:3px 9px;
+      border-radius:999px;
+      font-size:0.75rem;
+      font-weight:600;
+    }
+    .role-admin{ background:#f9731633; color:#b45309; border:1px solid #fdba74; }
+    .role-user{ background:#e5e7eb; color:#374151; border:1px solid #d1d5db; }
+    .role-superadmin{ background:#ddd6fe; color:#5b21b6; border:1px solid #c4b5fd; }
+
+    .btn{
+      border:none;
+      border-radius:999px;
+      padding:6px 12px;
+      font-size:0.85rem;
+      font-weight:600;
+      cursor:pointer;
+      transition:background .15s, transform .15s;
+    }
+    .btn-danger{
+      background:#b91c1c;
+      color:#fee2e2;
+      box-shadow:0 4px 8px rgba(185,28,28,0.25);
+    }
+    .btn-danger:hover{
+      background:#991b1b;
+      transform:translateY(-1px);
+    }
+
+    #message-box{
+      margin-top:12px;
+      padding:10px 12px;
+      border-radius:8px;
+      display:none;
+      font-size:0.88rem;
+    }
+    .msg-error{ background:#fef2f2; border:1px solid #fecaca; color:#b91c1c; }
+    .msg-success{ background:#ecfdf5; border:1px solid #a7f3d0; color:#065f46; }
+  </style>
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <div class="nav-left">
+        <div class="logo-box">TC</div>
+        <div class="brand">Telco Churn</div>
+
+        <div class="nav-links">
+          <a href="home.html" class="active">Home</a>
+        </div>
+      </div>
+
+      <div class="nav-right">
+        <div id="roleBadge" class="role-badge">Role</div>
+        <button id="logoutBtn" class="btn-logout">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN PAGE -->
+  <div class="page">
+    <div class="card">
+      <div class="card-header">
+        <h1>Manage Users</h1>
+        <p class="subtitle">View and delete user accounts. Admins and Super Admins only.</p>
+      </div>
+
+      <div id="message-box"></div>
+
+      <table id="usersTable">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Username</th>
+            <th>Role</th>
+            <th>Active</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const usersTableBody = document.querySelector('#usersTable tbody');
+    const messageBox = document.getElementById('message-box');
+    const roleBadge = document.getElementById("roleBadge");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    function showMessage(text, type) {
+      messageBox.textContent = text;
+      messageBox.className = "";
+      messageBox.style.display = "block";
+      messageBox.classList.add(type === "error" ? "msg-error" : "msg-success");
+    }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      const token = localStorage.getItem("access_token");
+      const role = localStorage.getItem("user_role");
+
+      if (!token) {
+        window.location.href = "login.html";
+        return;
+      }
+
+      roleBadge.textContent = 
+        role === "super_admin" ? "Super Admin" :
+        role === "admin" ? "Admin" : "User";
+
+      // Only admin / super admin allowed
+      if (role !== "admin" && role !== "super_admin") {
+        showMessage("You are not authorized to view this page.","error");
+        return;
+      }
+
+      // Load users
+      try {
+        const res = await fetch("http://127.0.0.1:8000/users", {
+          headers: { "Authorization": "Bearer " + token }
+        });
+
+        const users = await res.json();
+        renderUsers(users, role);
+      } catch {
+        showMessage("API error while loading users.","error");
+      }
+    });
+
+    function renderUsers(users, currentRole) {
+      usersTableBody.innerHTML = "";
+
+      users.forEach(user => {
+        const tr = document.createElement("tr");
+
+        tr.innerHTML = `
+          <td>${user.id}</td>
+          <td>${user.username}</td>
+          <td>
+            <span class="role-tag ${
+              user.role === "super_admin" ? "role-superadmin" :
+              user.role === "admin" ? "role-admin" :
+              "role-user"
+            }">${user.role.replace("_"," ")}</span>
+          </td>
+          <td>${user.is_active ? "Yes" : "No"}</td>
+          <td></td>
+        `;
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "Delete";
+        deleteBtn.classList.add("btn","btn-danger");
+
+        const currentUsername = localStorage.getItem("username");
+
+        if (currentRole === "admin" && user.role !== "user") {
+          deleteBtn.disabled = true;
+        } else if (currentRole === "super_admin" && user.role === "super_admin") {
+          deleteBtn.disabled = true;
+        } else if (user.username === currentUsername) {
+          deleteBtn.disabled = true;
+        } else {
+          deleteBtn.onclick = () => handleDelete(user.id, user.username);
+        }
+
+        tr.children[4].appendChild(deleteBtn);
+        usersTableBody.appendChild(tr);
+      });
+    }
+
+    async function handleDelete(id, username) {
+      if (!confirm(`Delete user "${username}"?`)) return;
+
+      const token = localStorage.getItem("access_token");
+
+      const res = await fetch(`http://127.0.0.1:8000/users/${id}`, {
+        method: "DELETE",
+        headers: { "Authorization": "Bearer " + token }
+      });
+
+      const json = await res.json();
+
+      if (!res.ok) {
+        showMessage(json.detail || "Delete failed.","error");
+        return;
+      }
+
+      showMessage(`User "${json.deleted_username}" deleted.`,"success");
+
+      const resList = await fetch("http://127.0.0.1:8000/users", {
+        headers: { "Authorization": "Bearer " + token }
+      });
+      renderUsers(await resList.json(), localStorage.getItem("user_role"));
+    }
+
+    logoutBtn.addEventListener("click", () => {
+      localStorage.clear();
+      window.location.href = "login.html";
+    });
+  </script>
+
+</body>
+</html>

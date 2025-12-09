@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Login - Telco Churn App</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+
+  <style>
+    :root {
+      --bg:#f3f4f6;
+      --card:#ffffff;
+      --muted:#6b7280;
+      --text:#111827;
+      --accent:#2563eb;
+      --accent-600:#1d4ed8;
+      --ui-border:#e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { text-decoration: none; color: inherit; }
+
+    /* ------------ Navigation Bar ------------ */
+    .nav {
+      width: 100%;
+      background: var(--card);
+      border-bottom: 1px solid var(--ui-border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .nav-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #2563eb, #7c3aed);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 1rem;
+      box-shadow: 0 6px 14px rgba(37,99,235,0.12);
+    }
+
+    .brand-text {
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    /* ------------ Page Layout ------------ */
+    .page {
+      min-height: calc(100vh - 70px); /* smaller height since navbar exists */
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding-top: 80px;
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      width: 100%;
+      max-width: 420px;
+      border-radius: 12px;
+      padding: 24px 28px 28px;
+      box-shadow: 0 10px 25px rgba(15,23,42,0.1);
+      border: 1px solid var(--ui-border);
+    }
+
+    .card-header {
+      border-bottom: 1px solid var(--ui-border);
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+    }
+
+    h1 { margin: 0; font-size: 1.5rem; }
+    .subtitle { font-size: 0.9rem; color: var(--muted); margin-top: 4px; }
+
+    /* ------------ Form ------------ */
+    form { display: flex; flex-direction: column; gap: 14px; }
+
+    .field-group { display: flex; flex-direction: column; gap: 4px; }
+
+    label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #374151;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      padding: 8px 10px;
+      font-size: 0.9rem;
+      background: #f9fafb;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      background: #fff;
+      box-shadow: 0 0 0 1px #2563eb44;
+    }
+
+    .actions { display: flex; justify-content: center; margin-top: 8px; }
+
+    button[type="submit"] {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 9px 20px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 8px 16px rgba(37,99,235,0.25);
+      transition: background .15s, transform .1s;
+    }
+
+    button[type="submit"]:hover {
+      background: var(--accent-600);
+      transform: translateY(-1px);
+    }
+
+    button[disabled] {
+      opacity: 0.7;
+      cursor: default;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* Error text */
+    #loginError {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+
+    .helper-text {
+      margin-top: 12px;
+      font-size: 0.8rem;
+      color: #9ca3af;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Navigation bar (no user details shown) -->
+  <header class="nav">
+    <div class="nav-inner">
+      <div class="brand">
+        <div class="brand-logo">TC</div>
+        <div class="brand-text">Telco Churn</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Page content -->
+  <main class="page">
+    <div class="card">
+      <div class="card-header">
+        <h1>Sign in</h1>
+        <p class="subtitle">
+          Use your account to access the Telco Customer Churn Prediction dashboard.
+        </p>
+      </div>
+
+      <form id="loginForm">
+        <div class="field-group">
+          <label for="username">Username</label>
+          <input id="username" name="username" type="text" autocomplete="username" required />
+        </div>
+
+        <div class="field-group">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required />
+        </div>
+
+        <div class="actions">
+          <button type="submit" id="loginBtn">Sign in</button>
+        </div>
+      </form>
+
+      <div id="loginError"></div>
+
+      <div class="helper-text">
+        Use demo credentials, e.g. <strong>admin / admin123</strong>.
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const form = document.getElementById('loginForm');
+    const loginBtn = document.getElementById('loginBtn');
+    const errorEl = document.getElementById('loginError');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorEl.style.display = 'none';
+      errorEl.textContent = "";
+
+      const formData = new FormData(form);
+      const data = Object.fromEntries(formData.entries());
+
+      loginBtn.disabled = true;
+      loginBtn.textContent = "Signing in...";
+
+      try {
+        const res = await fetch("http://127.0.0.1:8000/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+
+        if (!res.ok) {
+          errorEl.textContent = "Invalid username or password.";
+          errorEl.style.display = "block";
+          return;
+        }
+
+        const json = await res.json();
+
+        localStorage.setItem("access_token", json.access_token);
+        localStorage.setItem("user_role", json.role);
+        localStorage.setItem("username", data.username);
+
+        window.location.href = "home.html";
+
+      } catch (err) {
+        errorEl.textContent = "Network error. Ensure API is running.";
+        errorEl.style.display = "block";
+      } finally {
+        loginBtn.disabled = false;
+        loginBtn.textContent = "Sign in";
+      }
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Home - Telco Churn App</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+
+  <style>
+    :root{
+      --bg:#f3f4f6; 
+      --card:#ffffff;
+      --muted:#6b7280;
+      --text:#111827;
+      --accent:#2563eb;
+      --accent-600:#1d4ed8;
+      --danger:#b91c1c; 
+      --ui-border:#e5e7eb;
+    }
+    *{
+      box-sizing:border-box;
+      font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif
+    }
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--text);
+      min-height:100vh;
+      display:flex;
+      flex-direction:column;
+    }
+    a{
+      text-decoration:none;
+      color:inherit;
+    }
+
+    /* ---------- Navigation ---------- */
+    .nav{
+      width:100%;
+      background:var(--card);
+      border-bottom:1px solid var(--ui-border);
+      position:sticky;
+      top:0;
+      z-index:50;
+    }
+    .nav-inner{
+      max-width:1200px;
+      margin:0 auto;
+      padding:14px 20px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+    .brand-logo{
+      width:44px;
+      height:44px;
+      border-radius:8px;
+      background:linear-gradient(135deg,#2563eb,#7c3aed);
+      color:white;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:700;
+      box-shadow:0 6px 14px rgba(37,99,235,0.12);
+    }
+    .brand-text{
+      font-size:1.1rem;
+      font-weight:700;
+    }
+    .nav-links{
+      display:flex;
+      gap:22px;
+      align-items:center;
+    }
+    .nav-link{
+      padding:8px 12px;
+      border-radius:8px;
+      font-weight:700;
+      border:none;
+      background:none;
+      cursor:pointer;
+      color:#374151;
+      font-size:0.95rem;
+    }
+    .nav-link:hover{
+      background:#f8fafc;
+    }
+    .nav-right{
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    .role-pill{
+      padding:6px 12px;
+      border-radius:999px;
+      background:#f8fafc;
+      border:1px solid var(--ui-border);
+      font-weight:700;
+      font-size:0.9rem;
+    }
+    .logout{
+      color:#ef4444;
+      font-weight:700;
+      border:none;
+      background:none;
+      cursor:pointer;
+      padding:8px 12px;
+    }
+    .logout:hover{
+      background:#fef2f2;
+      border-radius:8px;
+    }
+
+    /* ---------- Page Layout ---------- */
+    .page-container{
+      flex:1;
+      display:flex;
+      justify-content:center;
+      align-items:flex-start;
+      padding-top:70px;
+      padding-bottom:120px; /* more height bottom */
+    }
+
+    .card{
+      background:var(--card);
+      padding:32px;
+      width:90%;
+      max-width:900px;
+      border-radius:14px;
+      border:1px solid var(--ui-border);
+      box-shadow:0 10px 35px rgba(15,23,42,0.08);
+      min-height:420px; /* Increased height */
+    }
+
+    h1{
+      font-size:1.9rem;
+      margin:0;
+      font-weight:700;
+    }
+    .subtitle{
+      color:var(--muted);
+      margin-top:6px;
+      margin-bottom:20px;
+      font-size:1rem;
+    }
+
+    .user-info{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      margin-top:6px;
+      font-size:0.95rem;
+    }
+
+    .badge{
+      padding:6px 12px;
+      border-radius:999px;
+      font-size:0.85rem;
+      font-weight:700;
+      border:1px solid var(--ui-border);
+    }
+    .badge-user{background:#ececec;color:#374151}
+    .badge-admin{background:#fff3e0;color:#b45309;border-color:#ffcfa2}
+    .badge-super{background:#efeaff;color:#5b21b6;border-color:#d9c8ff}
+
+    .actions{
+      margin:26px 0;
+    }
+    .btn{
+      padding:12px 24px;
+      border-radius:10px;
+      border:none;
+      cursor:pointer;
+      font-size:1rem;
+      font-weight:700;
+    }
+    .btn-primary{
+      background:var(--accent);
+      color:white;
+      box-shadow:0 8px 18px rgba(37,99,235,0.25);
+    }
+    .btn-primary:hover{background:var(--accent-600)}
+
+    .info{
+      margin-top:18px;
+      color:var(--muted);
+      font-size:1rem;
+      line-height:1.6;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="nav">
+    <div class="nav-inner">
+
+      <div class="brand">
+        <div class="brand-logo">TC</div>
+        <div class="brand-text">Telco Churn</div>
+      </div>
+
+      <nav class="nav-links">
+        <button id="navCreateUser" class="nav-link" style="display:none">Create User</button>
+        <button id="navManageUsers" class="nav-link" style="display:none">Manage Users</button>
+        <button id="navLogs" class="nav-link" style="display:none">System Logs</button>
+      </nav>
+
+      <div class="nav-right">
+        <div id="navRole" class="role-pill">User</div>
+        <button id="navLogout" class="logout">Logout</button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- Main Page Content -->
+  <div class="page-container">
+    <div class="card">
+
+      <h1>Welcome to Telco Churn Dashboard</h1>
+      <p class="subtitle">Manage access and run churn predictions on customer data.</p>
+
+      <div class="user-info">
+        <span id="welcome-user"></span>
+        <span id="role-badge" class="badge badge-user"></span>
+      </div>
+
+      <div class="actions">
+        <button id="goPredictBtn" class="btn btn-primary">Go to Churn Prediction</button>
+      </div>
+
+      <div class="info">
+        <p><strong>From this dashboard you can:</strong></p>
+        <ul>
+          <li>Run churn predictions using the trained model.</li>
+          <li>Admins can create additional user/admin accounts.</li>
+          <li>Super Admins can manage users and view system logs.</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    const welcomeUserEl = document.getElementById('welcome-user');
+    const roleBadgeEl = document.getElementById('role-badge');
+
+    const navCreateUser = document.getElementById('navCreateUser');
+    const navManageUsers = document.getElementById('navManageUsers');
+    const navLogs = document.getElementById('navLogs');
+    const navRole = document.getElementById('navRole');
+    const navLogout = document.getElementById('navLogout');
+
+    document.addEventListener("DOMContentLoaded", () => {
+      const token = localStorage.getItem("access_token");
+      const role = localStorage.getItem("user_role");
+      const username = localStorage.getItem("username");
+
+      if (!token) window.location.href = "login.html";
+
+      welcomeUserEl.textContent = username ? `Signed in as ${username}` : "Signed in";
+
+      if (role === "super_admin") {
+        roleBadgeEl.textContent = "Super Admin";
+        roleBadgeEl.className = "badge badge-super";
+        navRole.textContent = "Super Admin";
+
+        navCreateUser.style.display = "inline-flex";
+        navManageUsers.style.display = "inline-flex";
+        navLogs.style.display = "inline-flex";
+
+      } else if (role === "admin") {
+        roleBadgeEl.textContent = "Admin";
+        roleBadgeEl.className = "badge badge-admin";
+        navRole.textContent = "Admin";
+
+        navCreateUser.style.display = "inline-flex";
+        navManageUsers.style.display = "inline-flex";
+        navLogs.style.display = "none";
+      } 
+      else {
+        roleBadgeEl.textContent = "User";
+        roleBadgeEl.className = "badge badge-user";
+        navRole.textContent = "User";
+      }
+    });
+
+    document.getElementById("goPredictBtn").onclick = () => window.location.href = "index.html";
+    navCreateUser.onclick = () => window.location.href = "register.html";
+    navManageUsers.onclick = () => window.location.href = "manage_users.html";
+    navLogs.onclick = () => window.location.href = "logs.html";
+
+    navLogout.onclick = () => {
+      localStorage.clear();
+      window.location.href = "login.html";
+    };
+  </script>
+
+</body>
+</html>
